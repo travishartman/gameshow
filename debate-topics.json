@@ -1,0 +1,54 @@
+{
+  "topics": [
+    {
+      "id": "bar-vs-line",
+      "label": "Bar vs. Line",
+      "sides": ["Bar", "Line"]
+    },
+    {
+      "id": "serif-vs-sans-serif",
+      "label": "Serif vs. Sans Serif",
+      "sides": ["Serif", "Sans Serif"]
+    },
+    {
+      "id": "matt-vs-julia",
+      "label": "Matt vs. Julia",
+      "sides": ["Matt", "Julia"]
+    },
+    {
+      "id": "reporters-vs-graphics",
+      "label": "Reporters vs. Graphics",
+      "sides": ["Reporters", "Graphics"]
+    },
+    {
+      "id": "coffee-vs-tea",
+      "label": "Coffee vs. Tea",
+      "sides": ["Coffee", "Tea"]
+    },
+    {
+      "id": "remote-vs-office",
+      "label": "Remote vs. Office",
+      "sides": ["Remote", "Office"]
+    },
+    {
+      "id": "reading-vs-listening",
+      "label": "Reading Books vs. Listening to Books",
+      "sides": ["Reading books", "Listening to books"]
+    },
+    {
+      "id": "teams-video-vs-voice-only",
+      "label": "Teams: Video vs. Voice Only",
+      "sides": ["Video", "Voice only"]
+    },
+    {
+      "id": "editorial-restraint-vs-visual-personality",
+      "label": "Editorial Restraint vs. Visual Personality",
+      "sides": ["Editorial restraint", "Visual personality"]
+    },
+    {
+      "id": "dashboard-vs-narrative-graphics",
+      "label": "Dashboard Graphics vs. Narrative Graphics",
+      "sides": ["Dashboard graphics", "Narrative graphics"]
+    }
+  ]
+}

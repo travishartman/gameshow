@@ -3,13 +3,147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gameshow</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; background: #111; color: #fff; }
-    h1 { margin-top: 0; }
-  </style>
+  <meta name="theme-color" content="#8d321e">
+  <meta name="description" content="Rate the Debate: two sides, one minute, your verdict.">
+  <title>Rate the Debate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:wght@400;500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Gameshow</h1>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-frame">
+    <header class="broadcast-bar" aria-label="Show information">
+      <a class="show-logo" href="#main" aria-label="Rate the Debate home">
+        <span class="show-logo__top">Rate the</span>
+        <span class="show-logo__bottom">Debate</span>
+        <span class="show-logo__spark" aria-hidden="true">&#10022;</span>
+      </a>
+      <span class="broadcast-bar__station">Studio 76 <span aria-hidden="true">/</span> Special Broadcast</span>
+      <span class="broadcast-bar__signal"><span class="signal-light" aria-hidden="true"></span> The debate is live</span>
+    </header>
+
+    <main id="main">
+      <section class="opening-stage" aria-labelledby="opening-title">
+        <div class="orbit orbit--outer" aria-hidden="true"></div>
+        <div class="orbit orbit--inner" aria-hidden="true"></div>
+        <div class="stage-copy">
+          <p class="edition-label"><span>Tonight's main event</span><span class="edition-label__rule"></span><span>Vol. 01</span></p>
+          <div class="headline-wrap">
+            <span class="headline-sparkle headline-sparkle--one" aria-hidden="true"></span>
+            <span class="headline-sparkle headline-sparkle--two" aria-hidden="true"></span>
+            <span class="headline-sparkle headline-sparkle--three" aria-hidden="true"></span>
+            <h1 id="opening-title" aria-label="The floor is yours.">The floor<br>is <em>yours.</em></h1>
+          </div>
+          <p class="stage-deck">Two sides. One minute.<br>Your verdict.</p>
+          <div class="stage-stamp" aria-hidden="true">A spirited<br>exchange</div>
+        </div>
+        <div class="stage-ribbon" aria-hidden="true">
+          <span>Good arguments</span><span class="ribbon-star">&#10022;</span>
+          <span>Questionable theatrics</span><span class="ribbon-star">&#10022;</span>
+          <span>You decide</span>
+        </div>
+      </section>
+
+      <section class="contestant-section" aria-labelledby="contestant-title">
+        <header class="contestant-heading">
+          <p class="contestant-heading__eyebrow">The studio panel</p>
+          <h2 id="contestant-title">Meet the <em>panel</em></h2>
+          <p>Seven big personalities. Absolutely no impartiality.</p>
+        </header>
+        <div class="contestant-grid">
+          <article class="contestant" style="--face-position: 50% 42%; --panel-color: #9f5233;">
+            <div class="contestant__portrait"><span class="contestant__number">01</span><img src="images/contestants/contestant-1.png" alt="Portrait of panelist one"></div>
+            <p class="contestant__name">Babs Bellweather</p>
+            <p class="contestant__tag">The grand dame</p>
+          </article>
+          <article class="contestant" style="--face-position: 50% 27%; --panel-color: #d1783e;">
+            <div class="contestant__portrait"><span class="contestant__number">02</span><img src="images/contestants/contestant-2.jpeg" alt="Portrait of panelist two"></div>
+            <p class="contestant__name">Duke Dazzleton</p>
+            <p class="contestant__tag">The smooth talker</p>
+          </article>
+          <article class="contestant" style="--face-position: 50% 28%; --panel-color: #e1b45c;">
+            <div class="contestant__portrait"><span class="contestant__number">03</span><img src="images/contestants/contestant-3.webp" alt="Portrait of panelist three"></div>
+            <p class="contestant__name">Mona Marquee</p>
+            <p class="contestant__tag">The wild card</p>
+          </article>
+          <article class="contestant" style="--face-position: 50% 35%; --panel-color: #87462f;">
+            <div class="contestant__portrait"><span class="contestant__number">04</span><img src="images/contestants/contestant-4.jpeg" alt="Portrait of panelist four"></div>
+            <p class="contestant__name">Rex Razzmatazz</p>
+            <p class="contestant__tag">The big thinker</p>
+          </article>
+          <article class="contestant" style="--face-position: 50% 36%; --panel-color: #bd794e;">
+            <div class="contestant__portrait"><span class="contestant__number">05</span><img src="images/contestants/contestant-5.jpeg" alt="Portrait of panelist five"></div>
+            <p class="contestant__name">Trixie Turntable</p>
+            <p class="contestant__tag">The instigator</p>
+          </article>
+          <article class="contestant" style="--face-position: 50% 38%; --panel-color: #9f5233;">
+            <div class="contestant__portrait"><span class="contestant__number">06</span><img src="images/contestants/contestant-6.jpeg" alt="Hand-drawn portrait of panelist six"></div>
+            <p class="contestant__name">Chip Chatterton</p>
+            <p class="contestant__tag">The artful dodger</p>
+          </article>
+          <article class="contestant" style="--face-position: 50% 34%; --panel-color: #d1783e;">
+            <div class="contestant__portrait"><span class="contestant__number">07</span><img src="images/contestants/contestant-7.jpeg" alt="Portrait of panelist seven"></div>
+            <p class="contestant__name">Sunny Sideburns</p>
+            <p class="contestant__tag">The closer</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="picker-section" aria-labelledby="picker-title">
+        <div class="picker-heading">
+          <p class="picker-heading__eyebrow">Set the stage</p>
+          <h2 id="picker-title">Pick the matchup</h2>
+          <button class="picker-button" type="button" data-picker-button>Pick topic and contestants</button>
+        </div>
+        <div class="picker-board" aria-live="polite" aria-atomic="true">
+          <figure class="picker-portrait picker-portrait--left">
+            <div class="picker-portrait__frame is-waiting" data-vote-side="left" role="button" tabindex="0" aria-label="Vote for the left contestant"><span class="picker-portrait__question">?</span><img data-picker-left src="images/contestants/contestant-1.png" alt="Selected left contestant"></div>
+            <figcaption data-picker-left-name>Awaiting contestant</figcaption>
+            <p class="picker-score" data-score-left hidden>0 votes</p>
+          </figure>
+          <div class="picker-topic">
+            <span class="picker-topic__label">Tonight's question</span>
+            <div class="picker-topic__sides">
+              <strong data-picker-left-topic>?</strong>
+              <span class="picker-topic__vs">VS.</span>
+              <strong data-picker-right-topic>?</strong>
+            </div>
+          </div>
+          <figure class="picker-portrait picker-portrait--right">
+            <div class="picker-portrait__frame is-waiting" data-vote-side="right" role="button" tabindex="0" aria-label="Vote for the right contestant"><span class="picker-portrait__question">?</span><img data-picker-right src="images/contestants/contestant-2.jpeg" alt="Selected right contestant"></div>
+            <figcaption data-picker-right-name>Awaiting contestant</figcaption>
+            <p class="picker-score" data-score-right hidden>0 votes</p>
+          </figure>
+        </div>
+        <p class="picker-result" data-picker-result aria-live="polite" hidden></p>
+      </section>
+
+      <section class="scoreboard" aria-labelledby="scoreboard-title">
+        <div class="scoreboard__lights" aria-hidden="true"></div>
+        <div class="scoreboard__content">
+          <h2 class="scoreboard__eyebrow" id="scoreboard-title">
+            You <span class="scoreboard__target-word"><span class="timer-warning" aria-hidden="true">Less than<span class="timer-warning__caret">^</span></span>have one</span> minute
+          </h2>
+          <div class="clock-booth" aria-label="Debate timer">
+            <div class="clock-booth__display" aria-live="polite" aria-atomic="true">
+              <span class="clock-booth__label">Time remaining</span>
+              <span class="clock-booth__time" data-timer>1:00</span>
+              <span class="dot-matrix" data-dot-matrix aria-hidden="true"></span>
+            </div>
+            <button class="clock-booth__button" type="button" data-timer-button>START</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span>On the air, in good spirits</span>
+      <span aria-hidden="true">&#9733; &nbsp; &#9733; &nbsp; &#9733;</span>
+    </footer>
+  </div>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
