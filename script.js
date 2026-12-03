@@ -45,7 +45,8 @@ const contestants = [
   { name: "Rex Razzmatazz", image: "images/contestants/contestant-4.jpeg" },
   { name: "Trixie Turntable", image: "images/contestants/contestant-5.jpeg" },
   { name: "Chip Chatterton", image: "images/contestants/contestant-6.jpeg" },
-  { name: "Sunny Sideburns", image: "images/contestants/contestant-7.jpeg" }
+  { name: "Sunny Sideburns", image: "images/contestants/contestant-7.jpeg" },
+  { name: "Penny Punchline", image: "images/contestants/contestant-8.jpg" }
 ];
 
 let topics = [];

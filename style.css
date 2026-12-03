@@ -200,7 +200,7 @@ a:focus-visible { outline: 3px solid var(--coffee); outline-offset: 4px; }
 .contestant-grid {
   display: grid;
   width: min(100%, 1220px);
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: clamp(0.55rem, 1.2vw, 1rem);
   margin: 0 auto;
 }
