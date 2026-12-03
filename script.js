@@ -186,7 +186,7 @@ function startPicker() {
   pickerStopId = window.setTimeout(finishPicker, 5000);
 }
 
-function resetTimer() {
+function resetTimer({ hideResults = true } = {}) {
   window.clearInterval(timerId);
   window.clearTimeout(flashTimerId);
   remainingSeconds = timerDuration;
@@ -199,13 +199,15 @@ function resetTimer() {
   roundActive = false;
   activeRoundId = null;
   pendingVotes = [];
-  roundVotes = { left: 0, right: 0 };
-  Object.values(scoreElements).forEach((element) => { element.hidden = true; });
-  pickerResult.hidden = true;
+  if (hideResults) {
+    roundVotes = { left: 0, right: 0 };
+    Object.values(scoreElements).forEach((element) => { element.hidden = true; });
+    pickerResult.hidden = true;
+  }
   renderTimer();
 }
 
-function finishTimer() {
+async function finishTimer() {
   window.clearInterval(timerId);
   timerButton.disabled = false;
   timerButton.textContent = "START AGAIN";
@@ -213,10 +215,10 @@ function finishTimer() {
   clockBooth.classList.remove("is-running");
   scoreboard.classList.remove("is-running");
   roundActive = false;
-  finishSharedRound();
+  await finishSharedRound();
   document.body.classList.add("timer-flash");
   flashTimerId = window.setTimeout(() => {
-    resetTimer();
+    resetTimer({ hideResults: false });
   }, 1500);
 }
 
