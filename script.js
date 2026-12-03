@@ -14,11 +14,19 @@ const pickerLeftPortrait = document.querySelector(".picker-portrait--left");
 const pickerRightPortrait = document.querySelector(".picker-portrait--right");
 const pickerTopicPanel = document.querySelector(".picker-topic");
 const pickerResult = document.querySelector("[data-picker-result]");
+const winnersGallery = document.querySelector("[data-winners-gallery]");
+const winnersList = document.querySelector("[data-winners-list]");
 const scoreElements = {
   left: document.querySelector("[data-score-left]"),
   right: document.querySelector("[data-score-right]")
 };
 const voteFrames = [...document.querySelectorAll("[data-vote-side]")];
+const pickerLeftFrame = document.querySelector('[data-vote-side="left"]');
+const pickerRightFrame = document.querySelector('[data-vote-side="right"]');
+const pickerLeftNowLabel = pickerLeftPortrait.querySelector("[data-now-label]");
+const pickerRightNowLabel = pickerRightPortrait.querySelector("[data-now-label]");
+const currentSpeakerLine = document.querySelector("[data-current-speaker]");
+const currentSpeakerName = document.querySelector("[data-current-speaker-name]");
 const timerDuration = 60;
 let remainingSeconds = timerDuration;
 let timerId;
@@ -31,12 +39,25 @@ let selectedMatchup = null;
 let pickerIntervalIds = [];
 let pickerPhaseTimeouts = [];
 let pickerStopId;
+let currentTurn = null;
+const voteClickTimestamps = { left: [], right: [] };
+const SPAM_CLICK_LIMIT = 15;
+const SPAM_WINDOW_MS = 10000;
+const SPAM_PENALTY = 10;
+const PENALTY_COOLDOWN_MS = 2000;
+const penaltyLockUntil = { left: 0, right: 0 };
 const usedContestantIndices = new Set();
 const usedTopicIds = new Set();
 const voteAnimations = [
   "vote-starburst", "vote-rotate", "vote-bounce", "vote-shake", "vote-flash",
-  "vote-pop", "vote-confetti", "vote-glow", "vote-flip", "vote-spotlight"
+  "vote-pop", "vote-confetti", "vote-glow", "vote-flip", "vote-spotlight",
+  "vote-megagrow", "vote-earthquake", "vote-supernova"
 ];
+const burstPhrases = [
+  "WOW!", "BLAMMO!", "GOOD POINT!", "HEY WHO LET THE\nBRAINIAC IN HERE?",
+  "ZING!", "POW!", "TRUTH BOMB!", "OOF!", "MIC DROP!"
+];
+const winners = [];
 
 const contestants = [
   { name: "Babs Bellweather", image: "images/contestants/contestant-1.png" },
@@ -163,7 +184,7 @@ function finishPicker() {
   const finalValues = pickRandomValues();
   selectedMatchup = finalValues;
   updatePicker(finalValues.left, finalValues.right, finalValues.topic);
-  pickerButton.disabled = false;
+  prepareTurn("left");
   pickerButton.textContent = "Pick topic and contestants";
 }
 
@@ -185,6 +206,69 @@ function startPicker() {
     }, phaseDelays[index]);
   });
   pickerStopId = window.setTimeout(finishPicker, 5000);
+}
+
+function setFrameLocked(frame, locked) {
+  frame.classList.toggle("is-locked", locked);
+  if (locked) {
+    frame.setAttribute("aria-disabled", "true");
+    frame.setAttribute("tabindex", "-1");
+  } else {
+    frame.removeAttribute("aria-disabled");
+    frame.setAttribute("tabindex", "0");
+  }
+}
+
+function prepareTurn(side) {
+  currentTurn = side;
+  if (side === "left") {
+    roundVotes = { left: 0, right: 0 };
+    voteClickTimestamps.left = [];
+    voteClickTimestamps.right = [];
+    penaltyLockUntil.left = 0;
+    penaltyLockUntil.right = 0;
+    Object.values(scoreElements).forEach((element) => { element.hidden = true; });
+    pickerResult.hidden = true;
+  }
+  const activeFrame = side === "left" ? pickerLeftFrame : pickerRightFrame;
+  const inactiveFrame = side === "left" ? pickerRightFrame : pickerLeftFrame;
+  const activeLabel = side === "left" ? pickerLeftNowLabel : pickerRightNowLabel;
+  const inactiveLabel = side === "left" ? pickerRightNowLabel : pickerLeftNowLabel;
+  activeFrame.classList.add("is-current");
+  setFrameLocked(activeFrame, false);
+  inactiveFrame.classList.remove("is-current");
+  setFrameLocked(inactiveFrame, true);
+  activeLabel.hidden = false;
+  inactiveLabel.hidden = true;
+  const speakerName = side === "left" ? selectedMatchup?.left?.name : selectedMatchup?.right?.name;
+  currentSpeakerName.textContent = speakerName ?? "";
+  currentSpeakerLine.hidden = !speakerName;
+  remainingSeconds = timerDuration;
+  renderTimer();
+}
+
+function clearTurnUI() {
+  currentTurn = null;
+  [pickerLeftFrame, pickerRightFrame].forEach((frame) => {
+    frame.classList.remove("is-current");
+    setFrameLocked(frame, false);
+  });
+  pickerLeftNowLabel.hidden = true;
+  pickerRightNowLabel.hidden = true;
+  currentSpeakerLine.hidden = true;
+}
+
+function resetPickerDisplay() {
+  selectedMatchup = null;
+  pickerLeftFrame.classList.add("is-waiting");
+  pickerRightFrame.classList.add("is-waiting");
+  pickerLeftImage.alt = "Selected left contestant";
+  pickerRightImage.alt = "Selected right contestant";
+  pickerLeftName.textContent = "Awaiting contestant";
+  pickerRightName.textContent = "Awaiting contestant";
+  pickerLeftTopic.textContent = "?";
+  pickerRightTopic.textContent = "?";
+  pickerButton.disabled = false;
 }
 
 function resetTimer({ hideResults = true } = {}) {
@@ -210,16 +294,33 @@ function resetTimer({ hideResults = true } = {}) {
 
 async function finishTimer() {
   window.clearInterval(timerId);
-  timerButton.disabled = false;
-  timerButton.textContent = "START AGAIN";
   clockBooth.classList.add("is-finished");
   clockBooth.classList.remove("is-running");
   scoreboard.classList.remove("is-running");
   roundActive = false;
+
+  if (currentTurn === "left") {
+    timerButton.disabled = true;
+    timerButton.textContent = "NEXT UP";
+    document.body.classList.add("timer-flash");
+    flashTimerId = window.setTimeout(() => {
+      document.body.classList.remove("timer-flash");
+      clockBooth.classList.remove("is-finished");
+      prepareTurn("right");
+      timerButton.disabled = false;
+      timerButton.textContent = "START";
+    }, 1500);
+    return;
+  }
+
+  timerButton.disabled = false;
+  timerButton.textContent = "START AGAIN";
   await finishSharedRound();
   document.body.classList.add("timer-flash");
   flashTimerId = window.setTimeout(() => {
     resetTimer({ hideResults: false });
+    clearTurnUI();
+    resetPickerDisplay();
   }, 1500);
 }
 
@@ -228,7 +329,17 @@ function revealLocalResults() {
   scoreElements.left.textContent = `${left} vote${left === 1 ? "" : "s"}`;
   scoreElements.right.textContent = `${right} vote${right === 1 ? "" : "s"}`;
   Object.values(scoreElements).forEach((element) => { element.hidden = false; });
-  pickerResult.textContent = left === right ? `It's a tie: ${left} to ${right}` : left > right ? `Left side wins: ${left} to ${right}` : `Right side wins: ${right} to ${left}`;
+  const leftName = selectedMatchup?.left?.name ?? "Left side";
+  const rightName = selectedMatchup?.right?.name ?? "Right side";
+  if (left === right) {
+    pickerResult.textContent = `It's a tie: ${left} to ${right}`;
+  } else if (left > right) {
+    pickerResult.textContent = `${leftName} wins: ${left} to ${right}`;
+    recordWinner(selectedMatchup?.left);
+  } else {
+    pickerResult.textContent = `${rightName} wins: ${right} to ${left}`;
+    recordWinner(selectedMatchup?.right);
+  }
   pickerResult.hidden = false;
 }
 
@@ -296,17 +407,103 @@ function submitVote(side) {
   else submitRemoteVote(side);
 }
 
+function spawnBurstText(frame) {
+  const burst = frame.querySelector("[data-vote-burst]");
+  if (!burst) return;
+  burst.classList.remove("is-active");
+  void burst.offsetWidth;
+  const phrase = burstPhrases[Math.floor(Math.random() * burstPhrases.length)];
+  burst.textContent = phrase;
+  burst.style.setProperty("--burst-rotate", `${Math.round(Math.random() * 24 - 12)}deg`);
+  burst.classList.add("is-active");
+  window.setTimeout(() => burst.classList.remove("is-active"), 900);
+}
+
+function spawnGhostClones(frame) {
+  const img = frame.querySelector("img[data-picker-left], img[data-picker-right]");
+  if (!img) return;
+  const cloneCount = 1 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < cloneCount; i += 1) {
+    const ghost = img.cloneNode(true);
+    ghost.removeAttribute("data-picker-left");
+    ghost.removeAttribute("data-picker-right");
+    ghost.className = "picker-portrait__ghost";
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 10 + Math.random() * 14;
+    ghost.style.setProperty("--ghost-x", `${Math.round(Math.cos(angle) * distance)}px`);
+    ghost.style.setProperty("--ghost-y", `${Math.round(Math.sin(angle) * distance)}px`);
+    frame.appendChild(ghost);
+    window.setTimeout(() => ghost.remove(), 750);
+  }
+}
+
+function spawnSparkles(frame) {
+  const sparkleCount = 3 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < sparkleCount; i += 1) {
+    const sparkle = document.createElement("span");
+    sparkle.className = "vote-sparkle";
+    sparkle.style.top = `${Math.round(Math.random() * 80)}%`;
+    sparkle.style.left = `${Math.round(Math.random() * 80)}%`;
+    sparkle.style.animationDelay = `${Math.round(Math.random() * 150)}ms`;
+    frame.appendChild(sparkle);
+    window.setTimeout(() => sparkle.remove(), 850);
+  }
+}
+
 function animateVote(frame) {
   const animation = voteAnimations[Math.floor(Math.random() * voteAnimations.length)];
   frame.classList.remove(...voteAnimations);
   void frame.offsetWidth;
   frame.classList.add(animation);
   window.setTimeout(() => frame.classList.remove(animation), 950);
+  spawnBurstText(frame);
+  spawnGhostClones(frame);
+  spawnSparkles(frame);
+}
+
+function spawnPenalty(frame, side) {
+  const penalty = frame.querySelector("[data-vote-penalty]");
+  frame.classList.remove("is-penalized");
+  if (penalty) penalty.classList.remove("is-active");
+  void frame.offsetWidth;
+  frame.classList.add("is-penalized", "is-penalty-cooldown");
+  if (penalty) penalty.classList.add("is-active");
+  penaltyLockUntil[side] = Date.now() + PENALTY_COOLDOWN_MS;
+  window.setTimeout(() => frame.classList.remove("is-penalized"), 650);
+  window.setTimeout(() => {
+    frame.classList.remove("is-penalty-cooldown");
+    if (penalty) penalty.classList.remove("is-active");
+  }, PENALTY_COOLDOWN_MS);
+}
+
+function recordWinner(contestant) {
+  if (!contestant) return;
+  winners.push(contestant);
+  winnersGallery.hidden = false;
+  const item = document.createElement("li");
+  item.className = "winners-gallery__item";
+  item.innerHTML = `
+    <span class="winners-gallery__portrait"><img src="${contestant.image}" alt="${contestant.name}"></span>
+    <p class="winners-gallery__name">${contestant.name}</p>
+  `;
+  winnersList.appendChild(item);
 }
 
 function handleVote(frame) {
   if (!roundActive || frame.classList.contains("is-waiting")) return;
+  if (frame.dataset.voteSide !== currentTurn) return;
   const side = frame.dataset.voteSide;
+  const now = Date.now();
+  if (now < penaltyLockUntil[side]) return;
+  const timestamps = voteClickTimestamps[side];
+  timestamps.push(now);
+  while (timestamps.length && now - timestamps[0] > SPAM_WINDOW_MS) timestamps.shift();
+  if (timestamps.length > SPAM_CLICK_LIMIT) {
+    roundVotes[side] = Math.max(0, roundVotes[side] - SPAM_PENALTY);
+    voteClickTimestamps[side] = [];
+    spawnPenalty(frame, side);
+    return;
+  }
   animateVote(frame);
   submitVote(side);
 }
@@ -322,10 +519,7 @@ function startTimer() {
   clockBooth.classList.add("is-running");
   scoreboard.classList.add("is-running");
   roundActive = true;
-  roundVotes = { left: 0, right: 0 };
-  Object.values(scoreElements).forEach((element) => { element.hidden = true; });
-  pickerResult.hidden = true;
-  startSharedRound().catch((error) => console.error(error));
+  if (!activeRoundId) startSharedRound().catch((error) => console.error(error));
   remainingSeconds -= 1;
   renderTimer();
 
