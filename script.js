@@ -181,23 +181,23 @@ function pickRandomValues() {
   return { left, right, topic };
 }
 
-function finishPicker() {
+function finishPicker(finalValues) {
   pickerPhaseTimeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
   pickerIntervalIds.forEach((intervalId) => window.clearInterval(intervalId));
   pickerPhaseTimeouts = [];
   pickerIntervalIds = [];
-  const finalValues = pickRandomValues();
   selectedMatchup = finalValues;
   updatePicker(finalValues.left, finalValues.right, finalValues.topic);
   prepareTurn("left");
   pickerButton.textContent = "Pick topic and contestants";
-  if (isHost) announcePick(finalValues).catch((error) => console.error(error));
 }
 
 function startPicker() {
   if (!isHost || !topics.length || pickerButton.disabled) return;
   pickerButton.disabled = true;
   pickerButton.textContent = "Picking...";
+  const finalValues = pickRandomValues();
+  announcePick(finalValues).catch((error) => console.error(error));
   const phases = [
     () => updatePickerPortrait(pickerLeftImage, pickerLeftName, pickerLeftPortrait, randomContestant()),
     () => updatePickerPortrait(pickerRightImage, pickerRightName, pickerRightPortrait, randomContestant()),
@@ -211,7 +211,7 @@ function startPicker() {
       pickerIntervalIds[index] = window.setInterval(phase, phaseIntervals[index]);
     }, phaseDelays[index]);
   });
-  pickerStopId = window.setTimeout(finishPicker, 5000);
+  pickerStopId = window.setTimeout(() => finishPicker(finalValues), 5000);
 }
 
 function setFrameLocked(frame, locked) {
