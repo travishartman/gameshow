@@ -701,15 +701,19 @@ async function fetchLatestState() {
   try {
     const [picks, rounds] = await Promise.all([
       fetch(`${window.SUPABASE_CONFIG.url}picks?select=*&order=created_at.desc&limit=1`, { headers }).then((response) => response.json()),
-      fetch(`${window.SUPABASE_CONFIG.url}rounds?select=*&order=started_at.desc&limit=1`, { headers }).then((response) => response.json())
+      fetch(`${window.SUPABASE_CONFIG.url}rounds?select=*&order=started_at.desc&limit=5`, { headers }).then((response) => response.json())
     ]);
-    const latestRound = rounds[0];
-    // the match is fully over once its second (right-side) turn has closed; don't resurrect it for new/reloading guests
-    const matchConcluded = Boolean(latestRound && latestRound.status === "closed" && latestRound.active_side === "right");
-    if (picks[0] && !matchConcluded) applyRemotePick(picks[0]);
-    if (latestRound && latestRound.status === "open" && new Date(latestRound.ends_at).getTime() > Date.now()) {
-      applyRemoteRoundOpen(latestRound);
-    }
+    const latestPick = picks[0];
+    // only look at rounds that belong to this specific pick, so an unrelated/interrupted
+    // old round elsewhere in the table can't make a brand-new pick look "already finished"
+    const matchingRounds = latestPick
+      ? rounds.filter((round) => round.left_contestant === latestPick.left_contestant && round.right_contestant === latestPick.right_contestant)
+      : [];
+    const matchConcluded = matchingRounds.some((round) => round.active_side === "right" && round.status === "closed");
+    if (latestPick && !matchConcluded) applyRemotePick(latestPick);
+
+    const openRound = matchingRounds.find((round) => round.status === "open" && new Date(round.ends_at).getTime() > Date.now());
+    if (openRound) applyRemoteRoundOpen(openRound);
   } catch (error) {
     console.error(error);
   }
