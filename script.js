@@ -615,6 +615,34 @@ function applyRemotePick(pick) {
   pickerResult.hidden = true;
 }
 
+function playRemoteShuffle(pick) {
+  pickerPhaseTimeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
+  pickerIntervalIds.forEach((intervalId) => window.clearInterval(intervalId));
+  window.clearTimeout(pickerStopId);
+  pickerPhaseTimeouts = [];
+  pickerIntervalIds = [];
+  const phases = [
+    () => updatePickerPortrait(pickerLeftImage, pickerLeftName, pickerLeftPortrait, randomContestant()),
+    () => updatePickerPortrait(pickerRightImage, pickerRightName, pickerRightPortrait, randomContestant()),
+    () => updatePickerTopic(topics.length ? topics[Math.floor(Math.random() * topics.length)] : { sides: ["?", "?"] })
+  ];
+  const phaseDelays = [0, 90, 170];
+  const phaseIntervals = [260, 260, 130];
+  phases.forEach((phase, index) => {
+    pickerPhaseTimeouts[index] = window.setTimeout(() => {
+      phase();
+      pickerIntervalIds[index] = window.setInterval(phase, phaseIntervals[index]);
+    }, phaseDelays[index]);
+  });
+  pickerStopId = window.setTimeout(() => {
+    pickerPhaseTimeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
+    pickerIntervalIds.forEach((intervalId) => window.clearInterval(intervalId));
+    pickerPhaseTimeouts = [];
+    pickerIntervalIds = [];
+    applyRemotePick(pick);
+  }, 5000);
+}
+
 function applyRemoteRoundOpen(round) {
   if (!selectedMatchup) return;
   activeRoundId = round.id;
@@ -656,7 +684,7 @@ function subscribeRealtime() {
   if (!client) return;
   client
     .channel("rounds-and-picks")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "picks" }, (payload) => applyRemotePick(payload.new))
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "picks" }, (payload) => playRemoteShuffle(payload.new))
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "rounds" }, (payload) => applyRemoteRoundOpen(payload.new))
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rounds" }, (payload) => {
       if (payload.new.status === "closed") applyRemoteRoundClosed(payload.new);
