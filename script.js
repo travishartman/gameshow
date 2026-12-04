@@ -703,9 +703,12 @@ async function fetchLatestState() {
       fetch(`${window.SUPABASE_CONFIG.url}picks?select=*&order=created_at.desc&limit=1`, { headers }).then((response) => response.json()),
       fetch(`${window.SUPABASE_CONFIG.url}rounds?select=*&order=started_at.desc&limit=1`, { headers }).then((response) => response.json())
     ]);
-    if (picks[0]) applyRemotePick(picks[0]);
-    if (rounds[0] && rounds[0].status === "open" && new Date(rounds[0].ends_at).getTime() > Date.now()) {
-      applyRemoteRoundOpen(rounds[0]);
+    const latestRound = rounds[0];
+    // the match is fully over once its second (right-side) turn has closed; don't resurrect it for new/reloading guests
+    const matchConcluded = Boolean(latestRound && latestRound.status === "closed" && latestRound.active_side === "right");
+    if (picks[0] && !matchConcluded) applyRemotePick(picks[0]);
+    if (latestRound && latestRound.status === "open" && new Date(latestRound.ends_at).getTime() > Date.now()) {
+      applyRemoteRoundOpen(latestRound);
     }
   } catch (error) {
     console.error(error);
