@@ -699,21 +699,18 @@ async function fetchLatestState() {
     Authorization: `Bearer ${window.SUPABASE_CONFIG.anonKey}`
   };
   try {
-    const [picks, rounds] = await Promise.all([
-      fetch(`${window.SUPABASE_CONFIG.url}picks?select=*&order=created_at.desc&limit=1`, { headers }).then((response) => response.json()),
-      fetch(`${window.SUPABASE_CONFIG.url}rounds?select=*&order=started_at.desc&limit=5`, { headers }).then((response) => response.json())
-    ]);
-    const latestPick = picks[0];
-    // only look at rounds that belong to this specific pick, so an unrelated/interrupted
-    // old round elsewhere in the table can't make a brand-new pick look "already finished"
-    const matchingRounds = latestPick
-      ? rounds.filter((round) => round.left_contestant === latestPick.left_contestant && round.right_contestant === latestPick.right_contestant)
-      : [];
-    const matchConcluded = matchingRounds.some((round) => round.active_side === "right" && round.status === "closed");
-    if (latestPick && !matchConcluded) applyRemotePick(latestPick);
-
-    const openRound = matchingRounds.find((round) => round.status === "open" && new Date(round.ends_at).getTime() > Date.now());
-    if (openRound) applyRemoteRoundOpen(openRound);
+    const rounds = await fetch(`${window.SUPABASE_CONFIG.url}rounds?select=*&order=started_at.desc&limit=1`, { headers }).then((response) => response.json());
+    const latestRound = rounds[0];
+    const isLive = Boolean(latestRound && latestRound.status === "open" && new Date(latestRound.ends_at).getTime() > Date.now());
+    // only resume state for a round that's actually in progress right now; otherwise stay at the idle "?" placeholder
+    if (!isLive) return;
+    applyRemotePick({
+      left_contestant: latestRound.left_contestant,
+      right_contestant: latestRound.right_contestant,
+      left_topic: latestRound.left_topic,
+      right_topic: latestRound.right_topic
+    });
+    applyRemoteRoundOpen(latestRound);
   } catch (error) {
     console.error(error);
   }
