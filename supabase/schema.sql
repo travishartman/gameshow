@@ -4,6 +4,7 @@ create table if not exists public.rounds (
   right_contestant text not null,
   left_topic text not null,
   right_topic text not null,
+  active_side text not null default 'left',
   started_at timestamptz not null default now(),
   ends_at timestamptz not null,
   closed_at timestamptz,
@@ -12,14 +13,65 @@ create table if not exists public.rounds (
   right_votes integer not null default 0 check (right_votes >= 0)
 );
 
+-- migration: adds the "which side is speaking" flag for pre-existing deployments
+alter table public.rounds add column if not exists active_side text not null default 'left';
+alter table public.rounds drop constraint if exists rounds_active_side_check;
+alter table public.rounds add constraint rounds_active_side_check check (active_side in ('left', 'right'));
+
 alter table public.rounds enable row level security;
+
+-- anon needs read access so Supabase Realtime can push row changes to every connected browser
+drop policy if exists "anyone can read rounds" on public.rounds;
+create policy "anyone can read rounds" on public.rounds for select using (true);
+
+-- holds the announced matchup/topic so every client can render it before voting opens
+create table if not exists public.picks (
+  id uuid primary key default gen_random_uuid(),
+  left_contestant text not null,
+  right_contestant text not null,
+  left_topic text not null,
+  right_topic text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.picks enable row level security;
+
+drop policy if exists "anyone can read picks" on public.picks;
+create policy "anyone can read picks" on public.picks for select using (true);
+
+create or replace function public.announce_pick(
+  p_left_contestant text,
+  p_right_contestant text,
+  p_left_topic text,
+  p_right_topic text
+)
+returns public.picks
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_pick public.picks;
+begin
+  insert into public.picks (left_contestant, right_contestant, left_topic, right_topic)
+  values (p_left_contestant, p_right_contestant, p_left_topic, p_right_topic)
+  returning * into new_pick;
+
+  return new_pick;
+end;
+$$;
+
+-- old 5-arg signature is replaced by the 6-arg version below (Postgres treats differing
+-- parameter lists as distinct overloads, so the old one must be dropped explicitly)
+drop function if exists public.start_round(text, text, text, text, integer);
 
 create or replace function public.start_round(
   p_left_contestant text,
   p_right_contestant text,
   p_left_topic text,
   p_right_topic text,
-  p_duration_seconds integer default 60
+  p_duration_seconds integer default 60,
+  p_active_side text default 'left'
 )
 returns public.rounds
 language plpgsql
@@ -33,17 +85,23 @@ begin
     raise exception 'Invalid round duration';
   end if;
 
+  if p_active_side not in ('left', 'right') then
+    raise exception 'Invalid active side';
+  end if;
+
   insert into public.rounds (
     left_contestant,
     right_contestant,
     left_topic,
     right_topic,
+    active_side,
     ends_at
   ) values (
     p_left_contestant,
     p_right_contestant,
     p_left_topic,
     p_right_topic,
+    p_active_side,
     now() + make_interval(secs => p_duration_seconds)
   ) returning * into new_round;
 
@@ -106,8 +164,31 @@ end;
 $$;
 
 revoke all on public.rounds from anon, authenticated;
-grant execute on function public.start_round(text, text, text, text, integer) to anon, authenticated;
+grant select on public.rounds to anon, authenticated;
+revoke all on public.picks from anon, authenticated;
+grant select on public.picks to anon, authenticated;
+
+grant execute on function public.start_round(text, text, text, text, integer, text) to anon, authenticated;
 grant execute on function public.submit_vote(uuid, text) to anon, authenticated;
 grant execute on function public.close_round(uuid) to anon, authenticated;
+grant execute on function public.announce_pick(text, text, text, text) to anon, authenticated;
 
 comment on function public.submit_vote is 'Atomically records one image click while the server-side round is open.';
+comment on function public.announce_pick is 'Broadcasts the host-picked matchup/topic to every connected client via Realtime.';
+
+-- enable Realtime push for both tables (idempotent: skips if already added)
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'rounds'
+  ) then
+    alter publication supabase_realtime add table public.rounds;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'picks'
+  ) then
+    alter publication supabase_realtime add table public.picks;
+  end if;
+end $$;

@@ -27,10 +27,14 @@ const pickerLeftNowLabel = pickerLeftPortrait.querySelector("[data-now-label]");
 const pickerRightNowLabel = pickerRightPortrait.querySelector("[data-now-label]");
 const currentSpeakerLine = document.querySelector("[data-current-speaker]");
 const currentSpeakerName = document.querySelector("[data-current-speaker-name]");
+const hostNotice = document.querySelector("[data-host-notice]");
+const hostTimerNotice = document.querySelector("[data-host-timer-notice]");
+const isHost = new URLSearchParams(window.location.search).get("host") === "1";
 const timerDuration = 60;
 let remainingSeconds = timerDuration;
 let timerId;
 let flashTimerId;
+let guestClockId;
 let roundActive = false;
 let roundVotes = { left: 0, right: 0 };
 let activeRoundId = null;
@@ -40,6 +44,7 @@ let pickerIntervalIds = [];
 let pickerPhaseTimeouts = [];
 let pickerStopId;
 let currentTurn = null;
+let supabaseClient = null;
 const voteClickTimestamps = { left: [], right: [] };
 const SPAM_CLICK_LIMIT = 15;
 const SPAM_WINDOW_MS = 10000;
@@ -186,10 +191,11 @@ function finishPicker() {
   updatePicker(finalValues.left, finalValues.right, finalValues.topic);
   prepareTurn("left");
   pickerButton.textContent = "Pick topic and contestants";
+  if (isHost) announcePick(finalValues).catch((error) => console.error(error));
 }
 
 function startPicker() {
-  if (!topics.length || pickerButton.disabled) return;
+  if (!isHost || !topics.length || pickerButton.disabled) return;
   pickerButton.disabled = true;
   pickerButton.textContent = "Picking...";
   const phases = [
@@ -303,6 +309,7 @@ async function finishTimer() {
     timerButton.disabled = true;
     timerButton.textContent = "NEXT UP";
     document.body.classList.add("timer-flash");
+    await closeSharedRound("left");
     flashTimerId = window.setTimeout(() => {
       document.body.classList.remove("timer-flash");
       clockBooth.classList.remove("is-finished");
@@ -315,7 +322,8 @@ async function finishTimer() {
 
   timerButton.disabled = false;
   timerButton.textContent = "START AGAIN";
-  await finishSharedRound();
+  await closeSharedRound("right");
+  revealLocalResults();
   document.body.classList.add("timer-flash");
   flashTimerId = window.setTimeout(() => {
     resetTimer({ hideResults: false });
@@ -348,7 +356,7 @@ function supabaseReady() {
 }
 
 async function supabaseRpc(functionName, body) {
-  const response = await fetch(`${window.SUPABASE_CONFIG.url}/rest/v1/rpc/${functionName}`, {
+  const response = await fetch(`${window.SUPABASE_CONFIG.url}rpc/${functionName}`, {
     method: "POST",
     headers: {
       apikey: window.SUPABASE_CONFIG.anonKey,
@@ -361,19 +369,30 @@ async function supabaseRpc(functionName, body) {
   return response.status === 204 ? null : response.json();
 }
 
-async function startSharedRound() {
+async function announcePick(matchup) {
+  if (!supabaseReady()) return;
+  await supabaseRpc("announce_pick", {
+    p_left_contestant: matchup.left.name,
+    p_right_contestant: matchup.right.name,
+    p_left_topic: matchup.topic.sides[0],
+    p_right_topic: matchup.topic.sides[1]
+  });
+}
+
+async function startSharedRound(side) {
   if (!supabaseReady() || !selectedMatchup) return;
   const round = await supabaseRpc("start_round", {
     p_left_contestant: selectedMatchup.left.name,
     p_right_contestant: selectedMatchup.right.name,
     p_left_topic: selectedMatchup.topic.sides[0],
     p_right_topic: selectedMatchup.topic.sides[1],
-    p_duration_seconds: timerDuration
+    p_duration_seconds: timerDuration,
+    p_active_side: side
   });
   activeRoundId = round.id;
   const queuedVotes = pendingVotes;
   pendingVotes = [];
-  await Promise.all(queuedVotes.map((side) => submitRemoteVote(side)));
+  await Promise.all(queuedVotes.map((voteSide) => submitRemoteVote(voteSide)));
 }
 
 async function submitRemoteVote(side) {
@@ -385,18 +404,12 @@ async function submitRemoteVote(side) {
   }
 }
 
-async function finishSharedRound() {
-  if (!supabaseReady() || !activeRoundId) {
-    revealLocalResults();
-    return;
-  }
+async function closeSharedRound(side) {
+  if (!supabaseReady() || !activeRoundId) return;
   try {
     const result = await supabaseRpc("close_round", { p_round_id: activeRoundId });
-    roundVotes = { left: result.left_votes, right: result.right_votes };
-    revealLocalResults();
+    roundVotes[side] = side === "left" ? result.left_votes : result.right_votes;
   } catch (error) {
-    pickerResult.textContent = "Final tally unavailable";
-    pickerResult.hidden = false;
     console.error(error);
   }
 }
@@ -519,7 +532,9 @@ function startTimer() {
   clockBooth.classList.add("is-running");
   scoreboard.classList.add("is-running");
   roundActive = true;
-  if (!activeRoundId) startSharedRound().catch((error) => console.error(error));
+  activeRoundId = null;
+  pendingVotes = [];
+  if (isHost) startSharedRound(currentTurn).catch((error) => console.error(error));
   remainingSeconds -= 1;
   renderTimer();
 
@@ -534,6 +549,7 @@ function startTimer() {
 }
 
 timerButton.addEventListener("click", () => {
+  if (!isHost) return;
   if (remainingSeconds === 0) {
     resetTimer();
   }
@@ -560,5 +576,119 @@ fetch("debate-topics.json")
   .catch(() => {
     topics = [{ label: "Bar vs. Line", sides: ["Bar", "Line"] }];
   });
+
+function initHostGating() {
+  if (isHost) return;
+  pickerButton.hidden = true;
+  timerButton.hidden = true;
+  if (hostNotice) hostNotice.hidden = false;
+  if (hostTimerNotice) hostTimerNotice.hidden = false;
+}
+
+function getSupabaseClient() {
+  if (!supabaseReady() || typeof window.supabase === "undefined") return null;
+  if (!supabaseClient) {
+    const projectUrl = window.SUPABASE_CONFIG.url.replace(/\/rest\/v1\/?$/, "");
+    supabaseClient = window.supabase.createClient(projectUrl, window.SUPABASE_CONFIG.anonKey);
+  }
+  return supabaseClient;
+}
+
+function findContestantByName(name) {
+  return contestants.find((contestant) => contestant.name === name) ?? null;
+}
+
+function applyRemotePick(pick) {
+  const left = findContestantByName(pick.left_contestant);
+  const right = findContestantByName(pick.right_contestant);
+  if (!left || !right) return;
+  selectedMatchup = { left, right, topic: { sides: [pick.left_topic, pick.right_topic] } };
+  updatePicker(left, right, selectedMatchup.topic);
+  pickerLeftFrame.classList.remove("is-waiting");
+  pickerRightFrame.classList.remove("is-waiting");
+  window.clearInterval(guestClockId);
+  clearTurnUI();
+  roundActive = false;
+  activeRoundId = null;
+  roundVotes = { left: 0, right: 0 };
+  Object.values(scoreElements).forEach((element) => { element.hidden = true; });
+  pickerResult.hidden = true;
+}
+
+function applyRemoteRoundOpen(round) {
+  if (!selectedMatchup) return;
+  activeRoundId = round.id;
+  prepareTurn(round.active_side);
+  roundActive = true;
+  clockBooth.classList.add("is-running");
+  clockBooth.classList.remove("is-finished");
+  scoreboard.classList.add("is-running");
+  window.clearInterval(guestClockId);
+  const endsAt = new Date(round.ends_at).getTime();
+  const tick = () => {
+    remainingSeconds = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+    renderTimer();
+  };
+  tick();
+  guestClockId = window.setInterval(tick, 1000);
+}
+
+function applyRemoteRoundClosed(round) {
+  window.clearInterval(guestClockId);
+  roundActive = false;
+  clockBooth.classList.add("is-finished");
+  clockBooth.classList.remove("is-running");
+  scoreboard.classList.remove("is-running");
+  roundVotes[round.active_side] = round.active_side === "left" ? round.left_votes : round.right_votes;
+  if (round.active_side === "left") {
+    clearTurnUI();
+  } else {
+    revealLocalResults();
+    window.setTimeout(() => {
+      clearTurnUI();
+      resetPickerDisplay();
+    }, 1500);
+  }
+}
+
+function subscribeRealtime() {
+  const client = getSupabaseClient();
+  if (!client) return;
+  client
+    .channel("rounds-and-picks")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "picks" }, (payload) => applyRemotePick(payload.new))
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "rounds" }, (payload) => applyRemoteRoundOpen(payload.new))
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rounds" }, (payload) => {
+      if (payload.new.status === "closed") applyRemoteRoundClosed(payload.new);
+    })
+    .subscribe();
+}
+
+async function fetchLatestState() {
+  if (!supabaseReady()) return;
+  const headers = {
+    apikey: window.SUPABASE_CONFIG.anonKey,
+    Authorization: `Bearer ${window.SUPABASE_CONFIG.anonKey}`
+  };
+  try {
+    const [picks, rounds] = await Promise.all([
+      fetch(`${window.SUPABASE_CONFIG.url}picks?select=*&order=created_at.desc&limit=1`, { headers }).then((response) => response.json()),
+      fetch(`${window.SUPABASE_CONFIG.url}rounds?select=*&order=started_at.desc&limit=1`, { headers }).then((response) => response.json())
+    ]);
+    if (picks[0]) applyRemotePick(picks[0]);
+    if (rounds[0] && rounds[0].status === "open" && new Date(rounds[0].ends_at).getTime() > Date.now()) {
+      applyRemoteRoundOpen(rounds[0]);
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+initHostGating();
+if (!isHost) {
+  fetchLatestState();
+  subscribeRealtime();
+}
+
 
 renderTimer();
