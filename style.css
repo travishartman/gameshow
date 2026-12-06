@@ -541,6 +541,256 @@ a:focus-visible { outline: 3px solid var(--coffee); outline-offset: 4px; }
   100% { box-shadow: 0 0 0 0 var(--cream), 0 0 0 0 var(--tomato); filter: brightness(1) saturate(1); }
 }
 
+/* 37 more vote reactions (coin-ups, KOs, combos, power-ups) for variety at scale */
+.picker-portrait__frame.vote-coinflip { animation: vote-coinflip 650ms ease-in-out; }
+.picker-portrait__frame.vote-1up { animation: vote-1up 750ms ease-out; }
+.picker-portrait__frame.vote-combo { animation: vote-combo 600ms ease-in-out; }
+.picker-portrait__frame.vote-ko { animation: vote-ko 700ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-critical { animation: vote-critical 550ms ease-out; }
+.picker-portrait__frame.vote-levelup { animation: vote-levelup 800ms ease-out; }
+.picker-portrait__frame.vote-powerup { animation: vote-powerup 650ms ease-in-out; }
+.picker-portrait__frame.vote-chomp { animation: vote-chomp 500ms ease-in-out; }
+.picker-portrait__frame.vote-speedlines { animation: vote-speedlines 450ms ease-out; }
+.picker-portrait__frame.vote-rupee { animation: vote-rupee 700ms ease-in-out; }
+.picker-portrait__frame.vote-puffup { animation: vote-puffup 650ms ease-in-out; }
+.picker-portrait__frame.vote-dash { animation: vote-dash 450ms ease-out; }
+.picker-portrait__frame.vote-boing { animation: vote-boing 650ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-wobble { animation: vote-wobble 700ms ease-in-out; }
+.picker-portrait__frame.vote-jelly { animation: vote-jelly 700ms ease-in-out; }
+.picker-portrait__frame.vote-stretch { animation: vote-stretch 550ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-squash { animation: vote-squash 550ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-heartbeat { animation: vote-heartbeat 650ms ease-in-out; }
+.picker-portrait__frame.vote-pinwheel { animation: vote-pinwheel 600ms ease-in-out; }
+.picker-portrait__frame.vote-shimmy { animation: vote-shimmy 500ms ease-in-out; }
+.picker-portrait__frame.vote-popcorn { animation: vote-popcorn 600ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-rubber { animation: vote-rubber 700ms ease-in-out; }
+.picker-portrait__frame.vote-skid { animation: vote-skid 500ms ease-out; }
+.picker-portrait__frame.vote-liftoff { animation: vote-liftoff 700ms ease-in; }
+.picker-portrait__frame.vote-touchdown { animation: vote-touchdown 600ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-whirl { animation: vote-whirl 700ms ease-in-out; }
+.picker-portrait__frame.vote-snap { animation: vote-snap 350ms ease-out; }
+.picker-portrait__frame.vote-zap { animation: vote-zap 450ms ease-in-out; }
+.picker-portrait__frame.vote-wiggle { animation: vote-wiggle 600ms ease-in-out; }
+.picker-portrait__frame.vote-bloom { animation: vote-bloom 750ms ease-out; }
+.picker-portrait__frame.vote-starpower { animation: vote-starpower 800ms linear; }
+.picker-portrait__frame.vote-dizzy { animation: vote-dizzy 750ms ease-in-out; }
+.picker-portrait__frame.vote-slingshot { animation: vote-slingshot 600ms cubic-bezier(.36, 0, .66, -0.56); }
+.picker-portrait__frame.vote-trampoline { animation: vote-trampoline 800ms ease-out; }
+.picker-portrait__frame.vote-camera-flash { animation: vote-camera-flash 400ms ease-out; }
+.picker-portrait__frame.vote-doubletake { animation: vote-doubletake 600ms ease-in-out; }
+.picker-portrait__frame.vote-accordion { animation: vote-accordion 650ms ease-in-out; }
+
+@keyframes vote-coinflip {
+  0% { transform: rotateY(0) scale(1); }
+  40% { transform: rotateY(360deg) scale(1.12) translateY(-10px); }
+  70% { transform: rotateY(540deg) scale(1) translateY(2px); }
+  100% { transform: rotateY(720deg) scale(1) translateY(0); }
+}
+@keyframes vote-1up {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  40% { transform: translateY(-22px) scale(1.15); opacity: 1; }
+  100% { transform: translateY(-4px) scale(1); opacity: 1; }
+}
+@keyframes vote-combo {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.1); }
+  40% { transform: scale(0.97); }
+  60% { transform: scale(1.14); }
+  80% { transform: scale(0.98); }
+}
+@keyframes vote-ko {
+  0% { transform: scale(1.5) rotate(-8deg); opacity: 0.3; }
+  60% { transform: scale(0.92) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes vote-critical {
+  0% { filter: brightness(1) saturate(1); transform: scale(1); }
+  35% { filter: brightness(2) saturate(1.8); transform: scale(1.18) rotate(-4deg); }
+  100% { filter: brightness(1) saturate(1); transform: scale(1) rotate(0); }
+}
+@keyframes vote-levelup {
+  0% { box-shadow: 0 0 0 0 var(--butter); transform: scale(1); }
+  50% { box-shadow: 0 0 0 10px transparent, 0 0 30px 10px var(--butter); transform: scale(1.1); }
+  100% { box-shadow: 0 0 0 0 transparent; transform: scale(1); }
+}
+@keyframes vote-powerup {
+  0%, 100% { transform: scale(1); filter: saturate(1); }
+  50% { transform: scale(1.12); filter: saturate(1.9) brightness(1.3); }
+}
+@keyframes vote-chomp {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.72); }
+}
+@keyframes vote-speedlines {
+  0% { transform: translateX(0) skewX(0); filter: brightness(1); }
+  40% { transform: translateX(-10px) skewX(-8deg); filter: brightness(1.6); }
+  70% { transform: translateX(6px) skewX(4deg); filter: brightness(1.2); }
+  100% { transform: translateX(0) skewX(0); filter: brightness(1); }
+}
+@keyframes vote-rupee {
+  0% { transform: scale(1) rotate(0); filter: brightness(1); }
+  50% { transform: scale(1.1) rotate(180deg); filter: brightness(1.6); }
+  100% { transform: scale(1) rotate(360deg); filter: brightness(1); }
+}
+@keyframes vote-puffup {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  70% { transform: scale(0.94); }
+}
+@keyframes vote-dash {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(-14px) rotate(-2deg); }
+  70% { transform: translateX(10px) rotate(1deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+@keyframes vote-boing {
+  0% { transform: scaleY(1); }
+  30% { transform: scaleY(0.78) scaleX(1.1); }
+  55% { transform: scaleY(1.2) scaleX(0.92); }
+  80% { transform: scaleY(0.95) scaleX(1.03); }
+  100% { transform: scaleY(1) scaleX(1); }
+}
+@keyframes vote-wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  50% { transform: rotate(5deg); }
+  75% { transform: rotate(-3deg); }
+}
+@keyframes vote-jelly {
+  0%, 100% { transform: skew(0, 0) scale(1); }
+  25% { transform: skew(6deg, 3deg) scale(1.05); }
+  50% { transform: skew(-5deg, -2deg) scale(0.97); }
+  75% { transform: skew(3deg, 1deg) scale(1.03); }
+}
+@keyframes vote-stretch {
+  0% { transform: scaleY(1); }
+  40% { transform: scaleY(1.28); }
+  100% { transform: scaleY(1); }
+}
+@keyframes vote-squash {
+  0% { transform: scaleY(1); }
+  40% { transform: scaleY(0.72); }
+  100% { transform: scaleY(1); }
+}
+@keyframes vote-heartbeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.12); }
+  35% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+  70% { transform: scale(1); }
+}
+@keyframes vote-pinwheel {
+  0% { transform: rotate(0) scale(1); }
+  60% { transform: rotate(360deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes vote-shimmy {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes vote-popcorn {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  45% { transform: translateY(-16px) rotate(10deg) scale(1.1); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes vote-rubber {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(1.22, 0.82) rotate(-3deg); }
+  60% { transform: scale(0.88, 1.16) rotate(2deg); }
+}
+@keyframes vote-skid {
+  0% { transform: translateX(0) rotate(0); }
+  30% { transform: translateX(-12px) rotate(-5deg); }
+  60% { transform: translateX(4px) rotate(2deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+@keyframes vote-liftoff {
+  0% { transform: translateY(0) scale(1); }
+  60% { transform: translateY(-20px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes vote-touchdown {
+  0% { transform: translateY(-24px) scale(1.15); opacity: 0.6; }
+  60% { transform: translateY(4px) scale(0.95); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes vote-whirl {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes vote-snap {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes vote-zap {
+  0%, 100% { transform: translate(0, 0); filter: brightness(1); }
+  20% { transform: translate(-3px, 2px); filter: brightness(1.8); }
+  40% { transform: translate(3px, -2px); filter: brightness(1.2); }
+  60% { transform: translate(-2px, -1px); filter: brightness(1.9); }
+  80% { transform: translate(2px, 1px); filter: brightness(1.1); }
+}
+@keyframes vote-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(3deg); }
+}
+@keyframes vote-bloom {
+  0% { transform: scale(0.9); filter: saturate(1) brightness(1); box-shadow: 0 0 0 0 transparent; }
+  50% { transform: scale(1.14); filter: saturate(1.6) brightness(1.25); box-shadow: 0 0 24px 8px var(--cream); }
+  100% { transform: scale(1); filter: saturate(1) brightness(1); box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes vote-starpower {
+  0% { filter: hue-rotate(0deg) saturate(1.5); }
+  100% { filter: hue-rotate(360deg) saturate(1.5); }
+}
+@keyframes vote-dizzy {
+  0% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(14deg) scale(1.04); }
+  50% { transform: rotate(-10deg) scale(0.98); }
+  75% { transform: rotate(8deg) scale(1.03); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes vote-slingshot {
+  0% { transform: translateX(0) scale(1); }
+  30% { transform: translateX(14px) scale(0.92); }
+  65% { transform: translateX(-10px) scale(1.08); }
+  100% { transform: translateX(0) scale(1); }
+}
+@keyframes vote-trampoline {
+  0% { transform: translateY(0); }
+  20% { transform: translateY(-20px); }
+  40% { transform: translateY(0); }
+  55% { transform: translateY(-10px); }
+  70% { transform: translateY(0); }
+  82% { transform: translateY(-5px); }
+  92% { transform: translateY(0); }
+  100% { transform: translateY(0); }
+}
+@keyframes vote-camera-flash {
+  0% { filter: brightness(1); }
+  25% { filter: brightness(3); }
+  100% { filter: brightness(1); }
+}
+@keyframes vote-doubletake {
+  0%, 100% { transform: scale(1) rotate(0); }
+  25% { transform: scale(1.1) rotate(-3deg); }
+  50% { transform: scale(1) rotate(0); }
+  75% { transform: scale(1.1) rotate(3deg); }
+}
+@keyframes vote-accordion {
+  0%, 100% { transform: scaleX(1); }
+  30% { transform: scaleX(1.18); }
+  60% { transform: scaleX(0.85); }
+  85% { transform: scaleX(1.05); }
+}
+
 /* Ghost clones: briefly double/triple the portrait image */
 .picker-portrait__ghost {
   position: absolute;
@@ -553,6 +803,7 @@ a:focus-visible { outline: 3px solid var(--coffee); outline-offset: 4px; }
   pointer-events: none;
   animation: vote-ghost-echo 700ms ease-out forwards;
 }
+
 
 @keyframes vote-ghost-echo {
   0% { opacity: 0.85; transform: translate(0, 0) scale(1); }

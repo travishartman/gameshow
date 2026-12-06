@@ -56,7 +56,15 @@ const usedTopicIds = new Set();
 const voteAnimations = [
   "vote-starburst", "vote-rotate", "vote-bounce", "vote-shake", "vote-flash",
   "vote-pop", "vote-confetti", "vote-glow", "vote-flip", "vote-spotlight",
-  "vote-megagrow", "vote-earthquake", "vote-supernova"
+  "vote-megagrow", "vote-earthquake", "vote-supernova",
+  "vote-coinflip", "vote-1up", "vote-combo", "vote-ko", "vote-critical",
+  "vote-levelup", "vote-powerup", "vote-chomp", "vote-speedlines", "vote-rupee",
+  "vote-puffup", "vote-dash", "vote-boing", "vote-wobble", "vote-jelly",
+  "vote-stretch", "vote-squash", "vote-heartbeat", "vote-pinwheel", "vote-shimmy",
+  "vote-popcorn", "vote-rubber", "vote-skid", "vote-liftoff", "vote-touchdown",
+  "vote-whirl", "vote-snap", "vote-zap", "vote-wiggle", "vote-bloom",
+  "vote-starpower", "vote-dizzy", "vote-slingshot", "vote-trampoline",
+  "vote-camera-flash", "vote-doubletake", "vote-accordion"
 ];
 const burstPhrases = [
   "WOW!", "BLAMMO!", "GOOD POINT!", "HEY WHO LET THE\nBRAINIAC IN HERE?",
